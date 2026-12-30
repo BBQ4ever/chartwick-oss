@@ -1877,7 +1877,7 @@ func (c *compiler) name(t token, sc *scope) (cx, error) {
 		x.tok = t
 		return x, nil
 	}
-	if v, ok, err := c.moduleName(t); ok {
+	if v, ok, err := c.moduleName(t); ok && !c.hidesImport(t.text, sc) {
 		return v, err
 	}
 	if b, ok := builtinVars[t.text]; ok {

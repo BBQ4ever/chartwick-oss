@@ -369,6 +369,54 @@ log.info(mathx.name(mathx.Unit.mm) + str.tostring(mathx.Unit.cm))
 	}
 }
 
+// A variable may have the name a library is imported as: what the library does
+// not export is the variable's, as at TradingView.
+func TestAVariableNamedAsAnImport(t *testing.T) {
+	opt := Options{Resolve: func(_, _ string, _ int) (string, error) {
+		return "//@version=6\nlibrary(\"L\")\nexport const float SIZE = 3.0\nfloat hidden = 4.0\nexport f(float x) => x + 1\n", nil
+	}}
+	s, err := CompileWith(`//@version=6
+indicator("t")
+import ann/L/1 as e
+type Inner
+    float w = 7.0
+type T
+    float v = 1.0
+    float hidden = 2.0
+    Inner inner = na
+f() =>
+    float s = 0.0
+    for e in array.from(T.new(5.0), T.new(6.0))
+        e.v += 1
+        s += e.v
+    s
+g() =>
+    T e = T.new(inner = Inner.new())
+    e.inner.w + e.hidden
+h() =>
+    T e = T.new()
+    e.SIZE + e.f(1)
+plot(f())
+plot(g())
+plot(h())
+plot(e.SIZE)
+`, opt)
+	if err != nil {
+		t.Fatal(Errors(err))
+	}
+	m := s.Run(nil, closes(1, 2), nil, 0, testEnv)
+	if m.Err != nil {
+		t.Fatal(m.Err)
+	}
+	for j, want := range []float64{13, 9, 5, 3} {
+		checkPlot(t, m, j, want, want)
+	}
+	_, err = CompileWith("//@version=6\nindicator(\"t\")\nimport ann/L/1 as e\nplot(e.v)\n", opt)
+	if err == nil || !strings.Contains(err.Error(), "ann/L/1") {
+		t.Errorf("a name the library does not have, without such a variable: %v", err)
+	}
+}
+
 // Several mistakes are told at once, each with its place.
 func TestSeveralErrors(t *testing.T) {
 	_, err := Compile(`//@version=6
