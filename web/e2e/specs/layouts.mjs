@@ -130,6 +130,23 @@ export default async function (t) {
     await t.shot(page, 'split');
   });
 
+  await t.step('the panel at the right: its edge is held anywhere from top to bottom, and the price scale beside it is free', async () => {
+    const box = () => page.locator('.dock-right').boundingBox();
+    const first = await box();
+    for (const part of [0.02, 0.5, 0.98]) {
+      const b = await box();
+      const y = b.y + b.height * part;
+      t.equal(await page.evaluate(([x, y]) => [-8, -3, 0, 3].map((d) => !!document.elementFromPoint(x + d, y)?.closest('.dock-split')), [b.x, y]), [false, true, true, true], `the grip at ${part} of the height`);
+      await page.mouse.move(b.x - 2, y);
+      await page.mouse.down();
+      await page.mouse.move(b.x - 32, y, { steps: 3 });
+      await page.mouse.up();
+      t.equal((await box()).width - b.width, 30, `wider at ${part} of the height`);
+    }
+    await page.mouse.dblclick(first.x - 92, first.y + first.height / 2);
+    t.equal((await box()).width, first.width, 'the width after a double click');
+  });
+
   await t.step('the cell part of the chart menu', async () => {
     const seen = { clicked: [], disabled: [], failures: [] };
     const again = async (p) => {
