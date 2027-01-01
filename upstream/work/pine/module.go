@@ -344,6 +344,21 @@ func (c *compiler) imported(path string) (*module, string) {
 	return c.mod.imports[alias], rest
 }
 
+// hidesImport is whether path, as e.v, is of a variable with the name a library
+// is imported as. What the library exports comes first.
+func (c *compiler) hidesImport(path string, sc *scope) bool {
+	lib, rest := c.imported(path)
+	if lib == nil || lib.bad {
+		return false
+	}
+	head, _, _ := strings.Cut(rest, ".")
+	if d, e := lib.decls[head], lib.enums[head]; d != nil && d.exp || e != nil && e.exported {
+		return false
+	}
+	alias, _, _ := strings.Cut(path, ".")
+	return c.find(sc, alias) != nil
+}
+
 // userFuncs are the functions, and the methods called as functions, that
 // name calls.
 func (c *compiler) userFuncs(name string) []*funcS {

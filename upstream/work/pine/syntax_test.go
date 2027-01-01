@@ -369,6 +369,74 @@ log.info(mathx.name(mathx.Unit.mm) + str.tostring(mathx.Unit.cm))
 	}
 }
 
+// A variable may have the name a library is imported as: what the library does
+// not export is the variable's.
+func TestAVariableNamedAsAnImport(t *testing.T) {
+	opt := Options{Resolve: func(_, _ string, _ int) (string, error) {
+		return "//@version=6\nlibrary(\"L\")\nexport const float SIZE = 3.0\nfloat hidden = 4.0\nexport f(float x) => x + 1\n", nil
+	}}
+	s, err := CompileWith(`//@version=6
+indicator("t")
+import ann/L/1 as e
+type Inner
+    float w = 7.0
+type T
+    float v = 1.0
+    float hidden = 2.0
+    Inner inner = na
+    array<float> list = na
+method twice(T t) => t.v * 2
+f() =>
+    float s = 0.0
+    for e in array.from(T.new(5.0), T.new(6.0))
+        e.v += 1
+        s += e.v
+    s
+g() =>
+    T e = T.new(inner = Inner.new())
+    e.inner.w := e.inner.w + 1
+    e.inner.w + e.hidden
+h() =>
+    T e = T.new()
+    e.SIZE + e.f(1)
+k(T e) =>
+    e.list.push(e.v)
+    e.list.size() + e.list.get(0) + e.twice()
+past() =>
+    T e = T.new(close)
+    (e.v)[1]
+asked() =>
+    T e = T.new(close)
+    request.security(syminfo.tickerid, timeframe.period, e.v)
+plot(f())
+plot(g())
+plot(h())
+plot(e.SIZE)
+plot(k(T.new(5.0, list = array.new<float>())))
+plot(past())
+plot(asked())
+`, opt)
+	if err != nil {
+		t.Fatal(Errors(err))
+	}
+	m := s.Run(nil, closes(1, 2), nil, 0, testEnv)
+	if m.Err != nil {
+		t.Fatal(m.Err)
+	}
+	for j, want := range [][]float64{{13, 13}, {10, 10}, {5, 5}, {3, 3}, {16, 16}, {na, 1}, {1, 2}} {
+		checkPlot(t, m, j, want...)
+	}
+	for src, want := range map[string]string{
+		"plot(e.v)":      "ann/L/1", // there is no such variable
+		"plot(e.hidden)": "ann/L/1",
+		"f() =>\n    e = close\n    e.v\nplot(f())": "没有字段 v", // it has no fields
+	} {
+		if _, err := CompileWith("//@version=6\nindicator(\"t\")\nimport ann/L/1 as e\n"+src+"\n", opt); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: %v", src, err)
+		}
+	}
+}
+
 // Several mistakes are told at once, each with its place.
 func TestSeveralErrors(t *testing.T) {
 	_, err := Compile(`//@version=6
