@@ -56,6 +56,7 @@ export class IndicatorView {
   /** Holds the price scale the indicator's own drawings use */
   anchor: AnySeries | null = null;
   private plots: DrawnPlot[] = [];
+  /** Stands in where there is no curve: for the scale of a pane, or for the place among the series of the main one */
   private filler: AnySeries | null = null;
   private lines: IPriceLine[] = [];
   private linesOn: AnySeries | null = null;
@@ -85,6 +86,11 @@ export class IndicatorView {
       const layer = this.plotLayer(kind, p.index, order);
       layer?.attachTo(series);
       this.plots.push({ kind, index: p.index, order, pane, series, layer, marks: null, count: 0 });
+    }
+    // Drawings alone need a place of their own among the series, or they would always lie on the bars: an
+    // empty series, on a scale of its own, so that neither the prices nor their format depend on it.
+    if (pane === MAIN && this.plots.length === 0) {
+      this.filler = c.lwc.addSeries(LineSeries, { priceScaleId: 'drawings', lastValueVisible: false, priceLineVisible: false }, c.panes.index(MAIN)) as AnySeries;
     }
     this.setAllData();
     this.chooseAnchor();
@@ -244,9 +250,9 @@ export class IndicatorView {
   /** The series whose scale the drawings and levels use. It must hold a value, or nothing has a height. */
   private chooseAnchor(): void {
     const own = this.plots.filter((d) => d.pane === this.pane && this.hasValues(d)).map((d) => d.series);
-    const last = this.filler ?? (this.pane === MAIN ? this.c.mainSeries() : null);
+    const last = this.pane === MAIN ? this.c.mainSeries() : this.filler;
     const next = own[0] ?? last;
-    this.attach(this.own, next, own.at(-1) ?? last);
+    this.attach(this.own, next, this.seriesIn(this.pane).at(-1) ?? null, own.at(-1) ?? last);
     if (this.forced) this.attach(this.forced, this.c.mainSeries(), this.c.mainSeries());
     if (next === this.anchor) return;
     this.clearLines();
@@ -256,9 +262,9 @@ export class IndicatorView {
   }
 
   /** The front is painted with the uppermost series, so that it covers all of them. */
-  private attach(to: Sheets, back: AnySeries | null, front: AnySeries | null): void {
+  private attach(to: Sheets, back: AnySeries | null, front: AnySeries | null, heights = front): void {
     to.back.attachTo(back);
-    to.front.attachTo(front);
+    to.front.attachTo(front, heights);
     to.tables.attachTo(back);
   }
 
@@ -282,7 +288,7 @@ export class IndicatorView {
     const sheets = this.forced ?? (this.plots.some((d) => d.series === this.anchor) ? null : this.own);
     if (!sheets) return;
     // The old series is gone, and with it everything that was attached to it.
-    for (const l of [sheets.back, sheets.front, sheets.tables]) l.orphan();
+    for (const l of [sheets.back, ...(this.forced ? [sheets.front] : []), sheets.tables]) l.orphan();
     if (!this.forced) {
       this.anchor = null;
       this.lines = [];

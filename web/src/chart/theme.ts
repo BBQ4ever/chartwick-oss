@@ -81,6 +81,8 @@ export function chartOptions(s: ChartSettings, theme: Theme, locked = false): De
   }[c.crosshair];
   const scale = { borderVisible: true, borderColor: line, alignLabels: s.scales.alignLabels };
   return {
+    // The visual order is the user's: what the pointer is on does not jump to the front.
+    hoveredSeriesOnTop: false,
     layout: {
       background:
         c.background === 'gradient'
