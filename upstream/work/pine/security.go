@@ -220,6 +220,10 @@ func (c *compiler) requested(q *request, ex expr, sc *scope) (v cx, confirmed bo
 		return cx{}, false, err
 	}
 	in = newScope(in)
+	var first []instr
+	if c.ahead != nil {
+		cc.ahead = &first
+	}
 	confirmed = true
 	if tuple { // [close[1], time[1]]
 		parts := make([]cx, len(xs))
@@ -300,7 +304,7 @@ func (c *compiler) requested(q *request, ex expr, sc *scope) (v cx, confirmed bo
 	if ex.at().start < preludeBase {
 		last.pos = int32(ex.at().start)
 	}
-	sub.run = append(append(cc.pre, cc.preRun...), last)
+	sub.run = append(append(append(cc.pre, cc.preRun...), first...), last)
 	cc.finish()
 	c.subs = append(append(c.subs, sub), cc.subs...)
 	c.requests, c.inlined, c.spent = cc.requests, cc.inlined, cc.spent

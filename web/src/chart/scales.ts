@@ -329,9 +329,14 @@ export class ScaleControl {
     const { marginTop, marginBottom } = this.c.settings.get().canvas;
     if (s.auto !== false) this.unfitted.delete(scale);
     else if (!this.hasPrices(scale)) this.unfitted.add(scale);
-    this.api(scale)?.applyOptions({
+    const api = this.api(scale);
+    const mode = MODES[s.mode ?? 'normal'];
+    // Told a mode, even the one it has, the library fits the scale to the values, also one that was dragged.
+    // Percent and indexed have to be told each time: only that keeps them automatic.
+    const known = (mode === PriceScaleMode.Normal || mode === PriceScaleMode.Logarithmic) && mode === api?.options().mode;
+    api?.applyOptions({
       autoScale: s.auto !== false || this.unfitted.has(scale),
-      mode: MODES[s.mode ?? 'normal'],
+      ...(known ? {} : { mode }),
       invertScale: s.invert ?? false,
       scaleMargins:
         this.paneOf(scale) === MAIN

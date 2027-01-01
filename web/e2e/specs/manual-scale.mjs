@@ -100,6 +100,33 @@ export default async function (t) {
     t.ok((await candles(page)) > 500, `candles: ${await candles(page)}`);
   });
 
+  await t.step('it stays at its prices when something is added, in the normal and in the logarithmic scale', async () => {
+    const shown = () => page.evaluate(() => { const r = window.__chartwick.chart().scales.api('main').getVisibleRange(); return [r.from, r.to]; });
+    const same = async (was, what) => {
+      await drawn(page);
+      await drawn(page);
+      const now = await shown();
+      t.ok(now.every((v, i) => Math.abs(v - was[i]) < (was[1] - was[0]) / 1000), `${what}: ${was} became ${now}`);
+    };
+    for (const mode of ['normal', 'log']) {
+      await page.evaluate((m) => { const { scales } = window.__chartwick.chart(); scales.reset('main'); scales.set('main', { mode: m }); }, mode);
+      await drawn(page);
+      await pull(page, 'main', 60);
+      const was = await shown();
+      await run(page, 'indicator.add', { id: 'lib:macd', name: 'MACD' });
+      await until(page, () => { const c = window.__chartwick.chart(); const p = c.panes.ids().find((x) => x !== 'main'); return p && c.scales.api(p)?.getVisibleRange(); });
+      await same(was, `${mode}: with an indicator in a pane`);
+      await page.evaluate(() => window.__chartwick.chart().scales.set('main', { invert: true }));
+      await same(was, `${mode}: turned over`);
+      await page.evaluate(() => { const c = window.__chartwick.chart(); c.scales.set('main', { invert: undefined }); c.plugin('indicators').apply([]); });
+      await same(was, `${mode}: without it again`);
+      t.equal(await page.evaluate(() => window.__chartwick.chart().scales.get('main').auto), false, `${mode}: still set by hand`);
+    }
+    await page.evaluate(() => { const { scales } = window.__chartwick.chart(); scales.set('main', { mode: 'normal' }); scales.reset('main'); });
+    await drawn(page);
+    await pull(page, 'main', 40);
+  });
+
   await t.step('a locked ratio stays what it was', async () => {
     await run(page, 'chart.scale.lockRatio');
     const ratio = await until(page, () => window.__chartwick.chart().scales.get('main').ratio);

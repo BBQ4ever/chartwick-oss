@@ -6,6 +6,11 @@ package pine
 // the last one on which the script came by. The functions that look back go by
 // the same rule. A condition known before the first bar, as one of the settings,
 // is no such place: what it leads to runs on every bar or on none.
+//
+// But (-x)[1] behind an and, an or or a ? : that stands in no block is of the bar
+// before, where -x is made of nothing but names, constants and operators: such an
+// expression is worked out on every bar, right before its statement. The original
+// does so behind an and (docs/ENGINE-GAPS.md).
 
 // countedBuffer is the lookback of a slot whose past goes by a count of its own.
 const countedBuffer = -3
@@ -22,6 +27,36 @@ func (c *compiler) fork(may bool) func() {
 	}
 	c.forks++
 	return func() { c.forks-- }
+}
+
+// keepAhead is called before c.ahead is set to nil for a block, and gives what
+// puts it back.
+func (c *compiler) keepAhead() func() {
+	was := c.ahead
+	return func() { c.ahead = was }
+}
+
+// topStmt compiles a statement that stands in no block: f, and what runs on
+// every bar right before it.
+func (c *compiler) topStmt(st stmt, sc *scope) (first []instr, f instr, err error) {
+	defer c.keepAhead()()
+	c.ahead = &first
+	f, err = c.stmt(st, sc)
+	return first, f, err
+}
+
+// operatorsOnly is whether x is made of nothing but names, constants and operators, [ ]
+// among them: to work it out changes nothing.
+func operatorsOnly(x expr) bool {
+	ok := true
+	visit(x, func(node any) {
+		switch node.(type) {
+		case *nameRef, *numLit, *boolLit, *naLit, *strLit, *colorLit, *binaryX, *unaryX, *ternaryX, *indexX:
+		default:
+			ok = false
+		}
+	})
+	return ok
 }
 
 // literal is whether all that a switch compares with is written out.

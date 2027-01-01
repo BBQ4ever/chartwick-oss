@@ -10,7 +10,10 @@ Repairs that others found, each taken from a pull request in whole or in part.
 
 - Panels: the edge of the one at the right could be held only by the few pixels at its very top, now along its whole height. The edge of the one at the bottom lies on its border, no longer three pixels above it. Found by BBQ4ever ([pull request 9](https://github.com/mjykxz17/chartwick/pull/9)).
 - Visual order: "Bring to front" on the bars and "Send to back" on an indicator did nothing to scripts that draw only boxes, lines, labels, marks or a background and no curve. They now lie where the order says, and nothing comes to the front any more because the pointer is on it. Found by BBQ4ever ([pull request 12](https://github.com/mjykxz17/chartwick/pull/12)).
+- Price scale: one that was dragged jumped back to the prices in view when an indicator was added or taken away. Found by JasonleeQAQ ([pull request 1](https://github.com/mjykxz17/chartwick/pull/1)).
 - Pine Script: a variable may have the name a library is imported as, `for e in …` beside `import … as e` for example. Found by BBQ4ever ([issue 6](https://github.com/mjykxz17/chartwick/issues/6), [pull request 7](https://github.com/mjykxz17/chartwick/pull/7)).
+- **Pine Script: `(-x)[1]` behind an `and`, `or` or `? :` is now `-x` of the bar before**, no longer of the last bar on which the script got that far. This holds outside of blocks and for expressions of variables and operators; scripts that have one can give other values than before. JasonleeQAQ tried it in the original
+  ([pull request 1](https://github.com/mjykxz17/chartwick/pull/1), [details](docs/ENGINE-GAPS.md)).
 - `make test` failed from 27 December 2026 on: a test of the sign-in went by the real date, and since 1 January one of the graphs did. Found by BBQ4ever ([pull request 8](https://github.com/mjykxz17/chartwick/pull/8)). Two more would have failed from 6 January 2027 and in 2028; a browser test of a company's dividends had the same fault.
 
 ## 0.12.1 - 2026-12-26

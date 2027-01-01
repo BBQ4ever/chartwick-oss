@@ -297,9 +297,11 @@ func (c *compiler) library(im *importS) (*module, error) {
 // atTop puts the compiler at the top level of a script, as it is not while
 // it is in a function's body, until what it gives is called.
 func (c *compiler) atTop() func() {
-	depth, local, loops, forks, hint := c.depth, c.local, c.loops, c.forks, c.hint
-	c.depth, c.local, c.loops, c.forks, c.hint = 0, 0, 0, 0, ""
-	return func() { c.depth, c.local, c.loops, c.forks, c.hint = depth, local, loops, forks, hint }
+	depth, local, loops, forks, hint, ahead := c.depth, c.local, c.loops, c.forks, c.hint, c.ahead
+	c.depth, c.local, c.loops, c.forks, c.hint, c.ahead = 0, 0, 0, 0, "", nil
+	return func() {
+		c.depth, c.local, c.loops, c.forks, c.hint, c.ahead = depth, local, loops, forks, hint, ahead
+	}
 }
 
 // libGlobal compiles the global name of the library being compiled, when it
@@ -314,14 +316,14 @@ func (c *compiler) libGlobal(name string) {
 	}
 	c.libDone[st] = true
 	defer c.atTop()()
-	f, err := c.decl(st, c.glob(c.mod))
+	first, f, err := c.topStmt(st, c.glob(c.mod))
 	if err != nil {
 		c.report(err)
 		c.poison(st, c.glob(c.mod))
 		return
 	}
 	f.pos = int32(st.t.start)
-	c.pre = append(c.pre, f)
+	c.pre = append(append(c.pre, first...), f)
 }
 
 // find is the variable name in sc, or of the library being compiled.

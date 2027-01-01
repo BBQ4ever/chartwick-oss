@@ -35,6 +35,8 @@ func (c *compiler) loopBody(body []stmt, sc *scope, value bool) (looped, error) 
 	c.loops++
 	c.forks++
 	defer func() { c.local--; c.loops--; c.forks-- }()
+	defer c.keepAhead()()
+	c.ahead = nil
 	nothing := func(*Machine) {}
 	if !value {
 		return looped{ss: c.block(body, sc), begin: nothing}, nil
@@ -116,6 +118,8 @@ func (c *compiler) loop(st stmt, sc *scope, value bool) (func(*Machine), cx, err
 	case *forInS:
 		return c.forIn(st, sc, value)
 	case *whileS:
+		defer c.keepAhead()() // before each pass
+		c.ahead = nil
 		cond, err := c.expr(st.cond, sc)
 		if err != nil {
 			return nil, cx{}, err
@@ -314,11 +318,14 @@ func (c *compiler) onceStmt(st *onceS, sc *scope) (func(*Machine), error) {
 		}
 	}
 	done := c.newLocal(true)
+	back := c.keepAhead()
 	c.local++
 	c.forks++
+	c.ahead = nil
 	body := c.block(st.body, newScope(sc))
 	c.local--
 	c.forks--
+	back()
 	test := c.when(cond)
 	return func(m *Machine) {
 		if m.regs[done] != 1 && test(m) {

@@ -267,10 +267,18 @@ func (r *recast) build(p *recastScope) error {
 	}
 	for _, i := range slices.Sorted(maps.Keys(p.picked)) {
 		st := p.sc.body[i]
-		f, err := cc.stmt(st, to)
+		var first []instr
+		var f instr
+		var err error
+		if p.sc.parent == nil {
+			first, f, err = cc.topStmt(st, to)
+		} else {
+			f, err = cc.stmt(st, to)
+		}
 		if err != nil {
 			return err
 		}
+		cc.preRun = append(cc.preRun, first...)
 		to.body = append(to.body, st)
 		to.at = len(to.body)
 		if !f.idle() {

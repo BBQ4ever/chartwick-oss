@@ -521,6 +521,116 @@ plot(not inside[1] ? 1 : 0)
 	}
 }
 
+// The past of an expression of the script's own variables is of the bar before,
+// also behind an operand that is passed over: so it is in the original.
+func TestHistoryOfOwnVariablesBehindSkipped(t *testing.T) {
+	bars := closes(3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3)
+	_, m := run(t, `//@version=6
+indicator("The past behind and")
+x = float(bar_index)
+rare = bar_index % 5 == 4
+plot(rare and (-x)[1] == -(x - 1) ? 1 : 0, "of the bar before")
+plot(rare and (-x)[1] == -(x - 5) ? 1 : 0, "of the last time")
+var n = 0.0
+n := n + close
+plot(rare ? (x + n)[2] : na)
+n := rare or (n - x)[1] > 0 ? n + 1 : n
+plot(rare and (n - 1)[1] == n[1] - 1 ? 1 : 0)
+`, bars)
+	sum, n := 0.0, []float64{}
+	for i, b := range bars {
+		sum += b.C
+		n = append(n, sum)
+		rare := i%5 == 4
+		if (m.Plots[0][i] == 1) != rare || m.Plots[1][i] != 0 || (m.Plots[3][i] == 1) != rare {
+			t.Errorf("bar %d: %v %v %v", i, m.Plots[0][i], m.Plots[1][i], m.Plots[3][i])
+		}
+		if rare && m.Plots[2][i] != float64(i-2)+n[i-2] {
+			t.Errorf("bar %d: %v, want %v", i, m.Plots[2][i], float64(i-2)+n[i-2])
+		}
+		if rare || i > 0 && n[i-1]-float64(i-1) > 0 {
+			sum++
+		}
+	}
+}
+
+// The same wherever such an expression stands outside of blocks, and the past
+// of the last time inside of them. Each plot is how many bars ago it was.
+func TestHistoryBehindSkippedByPlace(t *testing.T) {
+	lib := `//@version=6
+library("L")
+x = float(bar_index)
+past = bar_index % 5 == 4 ? (-x)[1] : na
+export ago() => x + past
+`
+	s, err := CompileWith(`//@version=6
+indicator("t")
+import ann/L/1 as lib
+x = float(bar_index)
+rare = bar_index % 5 == 4
+word = str.tostring(bar_index)
+plot(rare ? x + ((-x)[1] - 0)[1] : na)
+plot(rare ? x - str.tonumber((word + "0")[1]) / 10 : na)
+float first = na
+if rare and (-x)[1] == 1 - x
+    first := 1
+plot(first)
+plot(rare ? request.security(syminfo.tickerid, timeframe.period, bar_index % 5 == 4 ? x + (-x)[1] : na) : na)
+y = rare ? x + (-x)[1] : na
+plot(request.security(syminfo.tickerid, timeframe.period, y))
+plot(rare ? lib.ago() : na)
+float inIf = na
+if rare
+    inIf := x + (-x)[1]
+plot(inIf)
+f(a) => a + (-a)[1]
+plot(rare ? f(x) : na)
+float inLoop = na
+for i = 1 to 1
+    if rare
+        inLoop := x + (-x)[1]
+plot(inLoop)
+float inSwitch = switch
+    rare => x + (-x)[1]
+plot(inSwitch)
+float inBody = na
+for i = 1 to 1
+    inBody := rare ? x + (-x)[1] : na
+plot(inBody)
+float inWhile = na
+more = rare
+while more and (-x)[1] == 5 - x
+    inWhile := 5
+    more := false
+plot(inWhile)
+var float first5 = na
+once rare
+    first5 := nz((-x)[1], 5)
+plot(rare ? first5 : na)
+`, Options{Resolve: func(_, _ string, _ int) (string, error) { return lib, nil }})
+	if err != nil {
+		t.Fatal(Errors(err))
+	}
+	m := s.Run(nil, closes(make([]float64, 20)...), nil, 0, testEnv)
+	if m.Err != nil {
+		t.Fatal(m.Err)
+	}
+	for j, want := range []struct {
+		name string
+		ago  float64
+	}{
+		{"twice", 2}, {"text", 1}, {"the condition of an if", 1}, {"a request", 1}, {"what a request is made of", 1}, {"a library's variable", 1},
+		{"in an if", 5}, {"in a function", 5}, {"in a loop", 5},
+		{"in a switch", 5}, {"right in a loop", 5}, {"the condition of a while", 5}, {"in a once", 5},
+	} {
+		for i, v := range m.Plots[j] {
+			if i%5 == 4 && i > 5 && v != want.ago || i%5 != 4 && v == v {
+				t.Errorf("%s, bar %d: %v, want %v", want.name, i, v, want.ago)
+			}
+		}
+	}
+}
+
 func TestTimeZoneArgument(t *testing.T) {
 	bars := closes(1)
 	bars[0].T = time.Date(2024, 1, 1, 3, 30, 5, 0, time.UTC).UnixMilli()

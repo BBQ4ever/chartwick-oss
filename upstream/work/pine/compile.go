@@ -137,6 +137,7 @@ func (s *scope) find(name string) *variable {
 type compiler struct {
 	forks   int         // above 0 where the script does not come by on every bar, see counted.go
 	counted map[int]int // the slots whose past goes by their own count, and the register with it
+	ahead   *[]instr    // what runs right before the statement being compiled, nil in a block of an if, a loop or a function, see counted.go
 	s       *Script
 	mod     *module              // whose code is being compiled
 	types   map[string]*udt      // by id, of every module
@@ -422,13 +423,21 @@ func (c *compiler) block(body []stmt, sc *scope) []instr {
 		if len(c.errs) > maxErrors {
 			break
 		}
-		f, err := c.stmt(st, sc)
+		var first []instr
+		var f instr
+		var err error
+		if c.local == 0 && c.depth == 0 {
+			first, f, err = c.topStmt(st, sc)
+		} else {
+			f, err = c.stmt(st, sc)
+		}
 		sc.at++
 		if err != nil {
 			c.report(err)
 			c.poison(st, sc)
 			continue
 		}
+		out = append(out, first...)
 		if !f.idle() {
 			f.pos = c.pos(st)
 			out = append(out, f)
@@ -1382,6 +1391,7 @@ func (c *compiler) ifExpr(x *ifX, sc *scope) (cx, error) {
 	vals := make([]cx, len(x.conds))
 	c.local++
 	defer func() { c.local-- }()
+	defer c.keepAhead()()
 	for i, ce := range x.conds {
 		cond, err := c.expr(ce, sc)
 		if err != nil {
@@ -1392,6 +1402,7 @@ func (c *compiler) ifExpr(x *ifX, sc *scope) (cx, error) {
 		}
 		c.adviseBool(cond, ce.at())
 		tests[i] = c.cond(cond)
+		c.ahead = nil
 		defer c.fork(!cond.simple)() // what comes is not of every bar, the conditions after this one included
 		if blocks[i], vals[i], err = c.blockValue(x.blocks[i], newScope(sc)); err != nil {
 			return cx{}, err
@@ -1566,6 +1577,8 @@ func (c *compiler) switchExpr(x *switchX, sc *scope) (cx, error) {
 	}
 	c.local++
 	defer func() { c.local-- }()
+	defer c.keepAhead()()
+	c.ahead = nil
 	defer c.fork(x.subject == nil || !subject.simple || !literal(x.cases))()
 	var conds []cx
 	var blocks [][]instr
@@ -1658,7 +1671,7 @@ func (c *compiler) index(x *indexX, sc *scope) (cx, error) {
 		return cx{}, errAt(x.t, "只有数值和文字能取历史值 [ ]")
 	}
 	if base.k == kStr {
-		return c.textIndex(base, off, x.t)
+		return c.textIndex(base, off, x.t, c.forks > 0 && c.ahead != nil && operatorsOnly(x.x))
 	}
 	if off.konst && off.kv < 0 {
 		return cx{}, errAt(x.t, "历史引用不能是负数")
@@ -1683,8 +1696,9 @@ func (c *compiler) index(x *indexX, sc *scope) (cx, error) {
 	}
 	if hist == nil { // kept as it is worked out
 		timeless := c.timeless(x.x, sc)
+		early := !timeless && c.forks > 0 && c.ahead != nil && operatorsOnly(x.x)
 		at, times := 0, 0
-		if c.forks > 0 && !timeless {
+		if c.forks > 0 && !timeless && !early {
 			at, times = c.countedSlot()
 		} else {
 			at = c.newLocal(false)
@@ -1693,6 +1707,9 @@ func (c *compiler) index(x *indexX, sc *scope) (cx, error) {
 		c.refHist = append(c.refHist, holder{at, base.ref})
 		if timeless { // year[1]: known on every bar, even where this is passed over
 			c.pre = append(c.pre, puts(at, base))
+			buf, hist = at, bufHist(at)
+		} else if early { // (-x)[1] behind an and: worked out on every bar
+			*c.ahead = append(*c.ahead, puts(at, base))
 			buf, hist = at, bufHist(at)
 		} else if c.forks > 0 {
 			eval, past := base.f, countedHist(at, times)
@@ -1787,15 +1804,20 @@ func (c *compiler) timeless(x expr, sc *scope) bool {
 }
 
 // textIndex is base[off] of text: the number standing for it on each bar is
-// kept, and read back as text.
-func (c *compiler) textIndex(base, off cx, t token) (cx, error) {
+// kept, and read back as text. early is whether that is done on every bar,
+// though this may be passed over.
+func (c *compiler) textIndex(base, off cx, t token, early bool) (cx, error) {
 	if off.konst && off.kv < 0 {
 		return cx{}, errAt(t, "历史引用不能是负数")
 	}
 	eval, buf := func(*Machine) {}, 0
 	if base.histSlot > 0 {
 		buf = c.textHistory(base.histSlot - 1)
-	} else if text := base.s; c.forks > 0 {
+	} else if text := base.s; early {
+		at := c.newLocal(false)
+		buf = at
+		*c.ahead = append(*c.ahead, does(func(m *Machine) { m.regs[at] = m.box(text(m)) }))
+	} else if c.forks > 0 {
 		at, times := c.countedSlot()
 		buf, eval = at, func(m *Machine) { m.regs[at] = m.box(text(m)); m.came(times) }
 	} else {
@@ -2602,11 +2624,11 @@ func (c *compiler) inline(f *funcS, x *callX, args []argv) (cx, error) {
 	}
 	c.depth++
 	c.local++
-	hint, loops := c.hint, c.loops
-	c.hint, c.loops = "", 0
+	hint, loops, ahead := c.hint, c.loops, c.ahead
+	c.hint, c.loops, c.ahead = "", 0, nil
 	before := len(c.errs)
 	ss, v, err := c.blockValue(f.body, inner)
-	c.hint, c.loops = hint, loops
+	c.hint, c.loops, c.ahead = hint, loops, ahead
 	c.depth--
 	c.local--
 	if err != nil {
