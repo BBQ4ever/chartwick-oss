@@ -1,113 +1,140 @@
-# Chartwick
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/logo-dark.svg">
+    <img src="docs/pictures/logo-light.svg" height="76" alt="Chartwick">
+  </picture>
+</h1>
 
-[中文](README.zh-CN.md)
+<p align="center">
+  <b>Your own charting site, on your own server.</b><br>
+  Charts, indicators, alerts, screener and portfolio, in any browser, on a desktop or a phone.
+</p>
 
-A charting and market-watching web app for one person, on your own server: charts, indicators, alerts, screener and portfolio in the
-browser, on a desktop or a phone.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#a-look-around">A look around</a> ·
+  <a href="#data">Data</a> ·
+  <a href="docs/FEATURES.md">All features</a> ·
+  <a href="#documents">Documents</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-![The page with a chart, indicators and the watchlist](docs/pictures/desktop-dark.png)
+<p align="center">
+  <a href="https://github.com/mjykxz17/chartwick/actions/workflows/ci.yml"><img src="https://github.com/mjykxz17/chartwick/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build and test"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2962ff" alt="MIT License"></a>
+</p>
 
-- **Your own server, any browser.** One program with everything in one folder. No account and no key; the page talks to your server and to nothing else.
-- **Works on a phone**, with a layout of its own; it can be put on the home screen and sends push messages.
-- **Alerts are judged while the page is closed**, by the server: on prices, drawings, scripts, figures and reports of companies, news.
-- **239 indicators, each checked** against an independent calculation in Python ([how, and with what error](docs/INDICATORS.md)). They are
-  Pine Script you can read and change.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/desktop-dark.png">
+    <img src="docs/pictures/desktop-light.png" alt="A daily chart with an average, a trend line and the RSI, and the watchlist beside it">
+  </picture>
+</p>
 
-> **The data are not part of it.** Your server asks public web addresses, and most of them are not official interfaces: see
-> [Data](#data) before you use it. Data can be late, wrong or missing. No financial advice.
+- **It is yours.** One program, one folder with your data, one password. No account and no API key. The page talks to your server and to nothing else.
+- **Alerts go on when the page is closed.** The server watches prices, drawings, scripts, company figures and news, and tells you by push message, e-mail or webhook.
+- **A library of over 200 indicators and 21 strategies**, each checked against a separate calculation in Python ([how, and how closely](docs/INDICATORS.md)). They are written in Pine Script: open one, read it, change it.
+- **The phone has a layout of its own.** Put it on the home screen and it opens like an app.
 
 ## Install
 
-With Docker, from a clone:
+With Docker:
 
 ```bash
 git clone https://github.com/mjykxz17/chartwick.git && cd chartwick
 docker compose up -d --build
-docker compose exec chartwick cat /data/setup-code   # the page asks for it once, to set your password
+docker compose exec chartwick cat /data/setup-code   # asked for once, to set a password
 ```
 
-Then open <http://127.0.0.1:8787>. HTTPS for other devices, updates, backup and a forgotten password: [docs/DOCKER.md](docs/DOCKER.md).
+Open <http://127.0.0.1:8787>. For other devices (HTTPS), updates, backup and a forgotten password, see [docs/DOCKER.md](docs/DOCKER.md).
 
-Without Docker you need Go 1.27.3, Node.js 22.12 or newer, and make: `make run`, then `cat data/setup-code` in another shell. It is built
-and tested on Linux.
+Without Docker you need Go 1.27.3, Node.js 22.12 or newer, and make: `make run`, then `cat data/setup-code` in another shell.
 
-**Not tested:** Safari and the iPhone (the tests run in Chromium), and push messages and mail through real services (the tests have stand-ins for them).
+> [!IMPORTANT]
+> **Market data are not part of Chartwick.** Your server fetches them from public web addresses, and most of these are not official interfaces.
+> Prices can be late, wrong or missing. Read [Data](#data) before you use it. Nothing here is financial advice.
 
-## What it does
+## A look around
 
-**Charts.** 21 types, among them Heikin Ashi, Renko, Kagi, point & figure, footprint and volume profile; 1 to 16 charts in a layout, linked by
-symbol, interval or crosshair; drawings, among them options and the expected move; bar replay, comparison of symbols and formulas of them.
+### Charts
 
-![Four charts in a layout, light](docs/pictures/charts-light.png)
+21 chart types, from candles to Renko, footprint and volume profile. Up to 16 charts side by side, linked by symbol, interval or crosshair. Drawings, bar replay, and comparison of symbols.
 
-**Scripts.** An editor for your own indicators and strategies in Pine Script ([what the engine knows](docs/PINE-SUPPORT.md)), a strategy tester with
-orders, commissions and a report ([docs/STRATEGY.md](docs/STRATEGY.md)), and paper trading.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/charts-dark.png">
+  <img src="docs/pictures/charts-light.png" alt="Four charts in one layout, with one crosshair in all of them">
+</picture>
 
-**Portfolios.** Transactions in several currencies, converted at the rate of their day; time-weighted and money-weighted return, dividends,
-splits, a benchmark ([rules and formulas](docs/PORTFOLIO.md)).
+### Scripts of your own
 
-![A portfolio](docs/pictures/portfolio-dark.png)
+An editor for [Pine Script](docs/PINE-SUPPORT.md) beside the chart, and a [strategy tester](docs/STRATEGY.md) with orders, commissions and a report.
 
-**Markets.** Screener, small charts and heat map of US shares, funds and coins; market breadth; company figures; a news page with links to the
-stories; calendars of earnings, dividends and economic figures; yields.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/script-dark.png">
+  <img src="docs/pictures/script-light.png" alt="A strategy in the editor, its trades on the chart and its report below">
+</picture>
 
-**World economy.** 37 figures of countries, as a map, a table and lines, from the World Bank, the OECD, Eurostat and 12 central banks. They can be put on a chart too.
+### Portfolios
 
-![The map of the world economy](docs/pictures/economy-light.png)
+Enter your transactions, in several currencies if you like. You get time-weighted and money-weighted return, dividends, splits and a benchmark ([every formula](docs/PORTFOLIO.md)).
 
-**On a phone**, and in English or Chinese, light or dark:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/portfolio-dark.png">
+  <img src="docs/pictures/portfolio-light.png" alt="The performance of a portfolio beside its benchmark">
+</picture>
 
-<img src="docs/pictures/phone-dark.png" width="300" alt="A chart on a phone, dark"> <img src="docs/pictures/phone-light.png" width="300" alt="The watchlist on a phone, light">
+### The world economy
 
-The pictures show made-up markets and marks; the map shows figures of the World Bank (World Development Indicators, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+37 figures by country, as a map, a table or lines, from the World Bank, the OECD, Eurostat and 12 central banks. Each can go on a chart too.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/economy-dark.png">
+  <img src="docs/pictures/economy-light.png" alt="A map of the world coloured by GDP per head">
+</picture>
+
+### On the phone
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/phone-dark.png">
+    <img src="docs/pictures/phone-light.png" width="78%" alt="Chartwick on two phones: a chart with the watchlist below it, and the performance of a portfolio">
+  </picture>
+</p>
+
+### And also
+
+- **Markets**: screener and heat map of US shares, funds and coins, market breadth, company figures, news, calendars and yields.
+- **Paper trading**, also in the replay of past bars.
+- **English and Chinese, light and dark.**
+
+[The whole list](docs/FEATURES.md)
 
 ## Data
 
-Your own server asks Yahoo Finance, Sina, Eastmoney, Tencent, Naver, crypto exchanges, CoinGecko, the SEC, the World Bank and others;
-the list is in [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md).
+Your server asks Yahoo Finance, Sina, Eastmoney, Tencent, Naver, crypto exchanges, CoinGecko, the SEC, the World Bank and others, without an account or a key. [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md) lists each one, what it gives and what its operator says.
 
-**Most of these addresses are not official interfaces.** They are not documented, may change or refuse at any time, and their
-operators may not allow such use, or not for every purpose. The MIT License covers this program, not the data. **Whoever runs
-Chartwick is responsible for keeping to the terms of each provider**, and for the rights to the data in their country. Do not pass the data
-on, and do not run it for others.
+**Most of these addresses are not official interfaces.** They are not documented, may change or refuse at any time, and their operators may not allow such use, or not for every purpose. The MIT License covers this program, not the data. **Whoever runs Chartwick is responsible for keeping to the terms of each provider**, and for the rights to the data in their country. Do not pass the data on, and do not run it for others.
 
-- Some prices of US shares are up to 15 minutes late; the page says so where it is known. Yahoo refuses many data centres; the server then uses
-  its other sources, which have fewer intervals and less history.
-- **Shares of Hong Kong, China and Japan** are found by search. The screener has no table of them: the lists we know may not be passed on
-  ([more](docs/DATA-SOURCES.md#shares-of-hong-kong-china-and-tokyo)). With a list of your own it has one ([how](docs/EXTRAS.md)).
-- **Revenue by segment** of US companies is off until you set `CHARTWICK_SEC_CONTACT` to an address of yours: the SEC wants to know who asks
-  for its reports. It is told to `www.sec.gov` only.
-- **News** begins with central banks and the filings of US companies. Google News, Yahoo's headlines, CoinDesk, Cointelegraph and FXStreet are asked only
-  with `CHARTWICK_NEWS=true`, for the news page, for alerts and for the headlines in the details of a symbol: some of them do not want programs
-  ([what they say](docs/DATA-SOURCES.md#news)).
-- **Bars of a minute** reach back a few days, as the sources keep no more. With `CHARTWICK_KEEP_MINUTES=true` the server fetches those of your watchlists
-  once a day and keeps them on your disk, so that charts grow longer. It is off at first, as it asks the sources while nobody looks.
-- **On-chain figures of coins** are off until `CHARTWICK_COIN_METRICS=true` or `CHARTWICK_DEFILLAMA=true`; both sources allow non-commercial use only.
-- **Policy rates** come from the central banks themselves, and the page shows the words they ask for. The Swiss National Bank allows non-commercial use only
-  ([bank by bank](docs/THIRD-PARTY.md#figures-of-economies-and-yields-fetched-by-a-running-server)).
-- Option chains are there for bitcoin and ether only, and off until you turn them on. No level 2 of shares, no connection to a broker.
-- Names and events of some sources are Chinese also on the English page.
-- **Logos** of companies and funds are trademarks of their owners. None is in this repository. Your server fetches those of shares and funds for its own
-  cache, from DuckDuckGo's icon service and Wikimedia Commons; `CHARTWICK_LOGOS=false` turns that off, and letters are shown.
-- **Things of your own**, as pictures, Pine scripts and a first watchlist, go into a folder that the server reads at the start: [docs/EXTRAS.md](docs/EXTRAS.md).
+What asks for more care is off until you turn it on: headlines of news sites, on-chain figures of coins, revenue by segment and minute bars kept on your disk ([settings](docs/DOCKER.md#settings)), and option chains (in the page).
 
-## Based on OpenBar
+## What it does not do
 
-The Pine engine and the market data package come from **[OpenBar](https://github.com/margbug01/OpenBar) by margbug01** (MIT), a desktop
-program; [docs/UPSTREAM.md](docs/UPSTREAM.md) says what was changed. The server, the page and the library are new.
-
-**Not affiliated with TradingView.** The chart is drawn with TradingView's open-source
-[Lightweight Charts](https://github.com/tradingview/lightweight-charts), whose attribution stays on the chart. Pine Script is a
-trademark of TradingView, Inc.; the engine here is an independent one that runs scripts written in that language.
+- It is made for **one person**: no second user, no public service.
+- **No broker and no real orders**, and no level 2 of shares. Option chains are there for bitcoin and ether only.
+- **Not tested:** Safari and the iPhone, and push messages and mail through real services. The tests run in Chromium on Linux, with stand-ins for those services.
 
 ## Documents
 
-[Docker](docs/DOCKER.md) · [A server with Caddy](deploy/README.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
-[Indicators](docs/INDICATORS.md) · [Extras](docs/EXTRAS.md) · [Pine Script](docs/PINE-SUPPORT.md) · [Strategies](docs/STRATEGY.md) · [Portfolios](docs/PORTFOLIO.md) ·
-[Data sources](docs/DATA-SOURCES.md) · [Third-party work](docs/THIRD-PARTY.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) ·
-[Security](SECURITY.md)
+| Run it | Use it | Look inside |
+|---|---|---|
+| [Docker](docs/DOCKER.md)<br>[A server with Caddy](deploy/README.md)<br>[Things of your own](docs/EXTRAS.md)<br>[Changes](CHANGELOG.md)<br>[Security](SECURITY.md) | [All features](docs/FEATURES.md)<br>[Indicators](docs/INDICATORS.md)<br>[Pine Script](docs/PINE-SUPPORT.md)<br>[Strategies](docs/STRATEGY.md)<br>[Portfolios](docs/PORTFOLIO.md) | [Architecture](docs/ARCHITECTURE.md)<br>[API](docs/API.md)<br>[Data sources](docs/DATA-SOURCES.md)<br>[Third-party work](docs/THIRD-PARTY.md)<br>[Contributing](CONTRIBUTING.md) |
 
-## License
+## Thanks, and license
 
-MIT, see [LICENSE](LICENSE): Copyright (c) 2026 margbug01, Copyright (c) 2026 Aiden Ma. Exceptions, above all
-`sectors.txt`, `countries.txt` and `nasdaq100.txt` in `server/internal/markets` (from Wikipedia, CC BY-SA 4.0), are in [NOTICE](NOTICE).
+The Pine engine and the market data package come from **[OpenBar](https://github.com/margbug01/OpenBar) by margbug01** (MIT), a desktop program; [docs/UPSTREAM.md](docs/UPSTREAM.md) says what was changed. The server, the page and the library are new.
+
+**Not affiliated with TradingView.** The chart is drawn with TradingView's open-source [Lightweight Charts](https://github.com/tradingview/lightweight-charts), whose attribution stays on the chart. Pine Script is a trademark of TradingView, Inc.; the engine here is an independent one that runs scripts written in that language.
+
+MIT, see [LICENSE](LICENSE): Copyright (c) 2026 margbug01, Copyright (c) 2026 Aiden Ma. Exceptions, above all `sectors.txt`, `countries.txt` and `nasdaq100.txt` in `server/internal/markets` (from Wikipedia, CC BY-SA 4.0), are in [NOTICE](NOTICE).
+
+<sub>The markets, the marks of the companies, the portfolio and the results in the pictures are made up. The map shows figures of the World Bank (World Development Indicators, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).</sub>

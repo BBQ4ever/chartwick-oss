@@ -4,6 +4,18 @@ What a running server asks, without an account or a key. "Official" means that t
 are addresses that the operators' own pages use. We found no terms for most of them, which is no permission: **who runs the program has to keep to
 the terms of each provider.** Any of them can change, slow down or refuse at any time.
 
+## What to expect
+
+- Data can be late, wrong or missing. Some prices of US shares are up to 15 minutes late; the page says so where it is known.
+- Yahoo refuses many data centres. The server then uses its other sources, which have fewer intervals and less history.
+- Bars of a minute reach back a few days, as the sources keep no more; [they can be kept](#bars-of-a-minute-kept).
+- Option chains are there for bitcoin and ether only, and off until you turn them on. There is no level 2 of shares.
+- Names and events of some sources are Chinese also on the English page.
+- The logos of companies and funds are trademarks of their owners. Your server fetches them for its own cache; `CHARTWICK_LOGOS=false` turns that off, and letters are shown
+  ([from where](THIRD-PARTY.md#logos-fetched-by-a-running-server)).
+- On-chain figures of coins are off at first; both of their sources allow non-commercial use only. So does the Swiss National Bank for its policy rate
+  ([bank by bank](THIRD-PARTY.md#figures-of-economies-and-yields-fetched-by-a-running-server)).
+
 ## Bars and quotes
 
 | Source | What | Official |

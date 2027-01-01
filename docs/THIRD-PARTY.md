@@ -13,8 +13,9 @@ Chartwick is under the MIT License. What it is built on, with versions as of `go
 | [Wikidata](https://www.wikidata.org) | `server/internal/company/articles.txt`, `server/internal/logos/marks.txt`, the codes in `server/internal/markets/abroad.txt`, some numbers in `server/internal/events/ciks.txt` | CC0 1.0 |
 | US Securities and Exchange Commission, Treasury | the other numbers in `ciks.txt`; answers in `testdata` of `company`, `events`, `markets` and `yields` | public domain |
 | [circle-flags](https://github.com/HatScripts/circle-flags) 2.8.3 | `web/src/ui/logos/flags/` | MIT, Copyright (c) 2026 HatScripts |
+| [Manrope](https://github.com/googlefonts/manrope), the letters of the name as outlines | `docs/pictures/logo-light.svg`, `logo-dark.svg` | SIL Open Font License 1.1, Copyright 2018 The Manrope Project Authors |
 
-The bars, quotes and answers of all other sources in the tests are made up, and so are the markets in `docs/pictures`; `economy-light.png` there shows figures of the World Bank, World Development Indicators, CC BY 4.0. The badges of indices, futures and raw materials are
+The bars, quotes and answers of all other sources in the tests are made up, and so are the markets in `docs/pictures`; the two `economy` pictures there show figures of the World Bank, World Development Indicators, CC BY 4.0. The badges of indices, futures and raw materials are
 drawings of this project.
 
 ## In the program, fetched by a build
