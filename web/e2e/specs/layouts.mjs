@@ -130,6 +130,33 @@ export default async function (t) {
     await t.shot(page, 'split');
   });
 
+  await t.step('the edges of the panels: held anywhere along them, and what is beside them stays free', async () => {
+    await page.evaluate(() => window.__chartwick.panels.open('pine'));
+    for (const [dock, upright] of [['right', true], ['bottom', false]]) {
+      const box = () => page.locator(`.dock-${dock}`).boundingBox();
+      const size = async () => (await box())[upright ? 'width' : 'height'];
+      const first = await size();
+      for (const part of [0.02, 0.5, 0.98]) {
+        const b = await box();
+        /** The point this far into the panel */
+        const at = (d) => (upright ? [b.x + d, b.y + b.height * part] : [b.x + b.width * part, b.y + d]);
+        const grips = await page.evaluate((list) => list.map(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.dock-split'))), [-8, -3, 0, 3, 8].map(at));
+        t.equal(grips, [false, true, true, true, false], `${dock}: the grip at ${part} of the edge`);
+        const was = await size();
+        await page.mouse.move(...at(-2));
+        await page.mouse.down();
+        await page.mouse.move(...at(-32), { steps: 3 });
+        await page.mouse.up();
+        t.equal((await size()) - was, 30, `${dock}: larger at ${part} of the edge`);
+      }
+      const b = await box();
+      await page.mouse.dblclick(...(upright ? [b.x, b.y + b.height / 2] : [b.x + b.width / 2, b.y]));
+      t.equal(await size(), first, `${dock}: the size after a double click`);
+    }
+    await t.shot(page, 'panel-edges');
+    await page.evaluate(() => window.__chartwick.panels.close('bottom'));
+  });
+
   await t.step('the cell part of the chart menu', async () => {
     const seen = { clicked: [], disabled: [], failures: [] };
     const again = async (p) => {

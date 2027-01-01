@@ -210,7 +210,8 @@
   display: none;
 }
 
-.dock-split {
+/* Named with its dock: .splitter of ui.css comes later, and would take the place and the length away. */
+.dock > .dock-split {
   position: absolute;
   z-index: 3;
 }
@@ -218,11 +219,11 @@
 .dock-right > .dock-split {
   top: 0;
   bottom: 0;
-  left: -3px;
+  left: -1px;
 }
 
 .dock-bottom > .dock-split {
-  top: -3px;
+  top: -1px;
   right: 0;
   left: 0;
 }
