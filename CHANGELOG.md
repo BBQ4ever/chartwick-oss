@@ -16,6 +16,10 @@ Repairs that others found, each taken from a pull request in whole or in part.
   ([pull request 1](https://github.com/mjykxz17/chartwick/pull/1), [details](docs/ENGINE-GAPS.md)).
 - `make test` failed from 27 December 2026 on: a test of the sign-in went by the real date, and since 1 January one of the graphs did. Found by BBQ4ever ([pull request 8](https://github.com/mjykxz17/chartwick/pull/8)). Two more would have failed from 6 January 2027 and in 2028; a browser test of a company's dividends had the same fault.
 
+### Changed
+
+- A new icon: five price candles that form a W. It is in the browser tab, in a tab with a colour too, on the home screen, in push messages and on the page that says that the server cannot be reached. A phone that has Chartwick on its home screen can keep the old one until it is added again.
+
 ## 0.12.1 - 2026-12-26
 
 Four repairs. Nothing in how your data are stored has changed.

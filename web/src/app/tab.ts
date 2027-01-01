@@ -48,12 +48,12 @@ function factsOf(c: ChartController): Parameters<typeof titleOf>[1] {
 /** A tab in the background gets no frames, and is read at a glance: twice a second is enough. */
 const TITLE_MS = 500;
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#131722"/><path d="M10 6v20" stroke="#089981" stroke-width="2"/><rect x="7" y="11" width="6" height="10" rx="1" fill="#089981"/><path d="M22 7v19" stroke="#f23645" stroke-width="2"/><rect x="19" y="10" width="6" height="9" rx="1" fill="#f23645"/>`;
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M7 0H25a7 7 0 0 1 7 7V25a7 7 0 0 1 -7 7H7a7 7 0 0 1 -7 -7V7a7 7 0 0 1 7 -7z" fill="#202228"/><path d="M7 0H25a7 7 0 0 1 7 7V25a7 7 0 0 1 -7 7H7a7 7 0 0 1 -7 -7V7a7 7 0 0 1 7 -7zM7 1H25a6 6 0 0 1 6 6V25a6 6 0 0 1 -6 6H7a6 6 0 0 1 -6 -6V7a6 6 0 0 1 6 -6z" fill="#555b69" fill-rule="evenodd"/><path d="M2.5 6H5.5a0.5 0.5 0 0 1 0.5 0.5V15.5a0.5 0.5 0 0 1 -0.5 0.5H2.5a0.5 0.5 0 0 1 -0.5 -0.5V6.5a0.5 0.5 0 0 1 0.5 -0.5zM3 4H5V6H3V4zM8.5 16H11.5a0.5 0.5 0 0 1 0.5 0.5V25.5a0.5 0.5 0 0 1 -0.5 0.5H8.5a0.5 0.5 0 0 1 -0.5 -0.5V16.5a0.5 0.5 0 0 1 0.5 -0.5zM9 26H11V28H9V26zM14.5 10H17.5a0.5 0.5 0 0 1 0.5 0.5V19.5a0.5 0.5 0 0 1 -0.5 0.5H14.5a0.5 0.5 0 0 1 -0.5 -0.5V10.5a0.5 0.5 0 0 1 0.5 -0.5zM15 8H17V10H15V8z" fill="#f5f3ee"/><path d="M26.5 6H29.5a0.5 0.5 0 0 1 0.5 0.5V15.5a0.5 0.5 0 0 1 -0.5 0.5H26.5a0.5 0.5 0 0 1 -0.5 -0.5V6.5a0.5 0.5 0 0 1 0.5 -0.5zM27 4H29V6H27V4z" fill="#ff6a3d"/>`;
 
 /** The colour as a dot on the icon of the tab */
 function drawIcon(): void {
   const link = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
-  if (link) link.href = color ? `data:image/svg+xml,${encodeURIComponent(`${ICON}<circle cx="24" cy="24" r="7" fill="${TAB_COLORS[color]}" stroke="#131722" stroke-width="2"/></svg>`)}` : '/favicon.svg';
+  if (link) link.href = color ? `data:image/svg+xml,${encodeURIComponent(`${ICON}<circle cx="24" cy="24" r="7" fill="${TAB_COLORS[color]}" stroke="#202228" stroke-width="2"/></svg>`)}` : '/favicon.svg';
 }
 
 /** The browser tab: its title, and its colour, by which tabs change their symbol together. */

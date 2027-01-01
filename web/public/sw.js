@@ -18,7 +18,7 @@ const PAGE = `<!doctype html>
   a { margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--button); color: #fff; text-decoration: none }
 </style>
 <svg width="56" height="56" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-  <path d="M10 7v5m0 9v5M22 6v4m0 9v7M7 12h6v9H7zM19 10h6v9h-6z" opacity=".45"/><path d="M4 28 28 4"/>
+  <path d="M2.5 6H5.5a0.5 0.5 0 0 1 0.5 0.5V15.5a0.5 0.5 0 0 1 -0.5 0.5H2.5a0.5 0.5 0 0 1 -0.5 -0.5V6.5a0.5 0.5 0 0 1 0.5 -0.5zM3 4H5V6H3V4zM8.5 16H11.5a0.5 0.5 0 0 1 0.5 0.5V25.5a0.5 0.5 0 0 1 -0.5 0.5H8.5a0.5 0.5 0 0 1 -0.5 -0.5V16.5a0.5 0.5 0 0 1 0.5 -0.5zM9 26H11V28H9V26zM14.5 10H17.5a0.5 0.5 0 0 1 0.5 0.5V19.5a0.5 0.5 0 0 1 -0.5 0.5H14.5a0.5 0.5 0 0 1 -0.5 -0.5V10.5a0.5 0.5 0 0 1 0.5 -0.5zM15 8H17V10H15V8zM20.5 16H23.5a0.5 0.5 0 0 1 0.5 0.5V25.5a0.5 0.5 0 0 1 -0.5 0.5H20.5a0.5 0.5 0 0 1 -0.5 -0.5V16.5a0.5 0.5 0 0 1 0.5 -0.5zM21 26H23V28H21V26zM26.5 6H29.5a0.5 0.5 0 0 1 0.5 0.5V15.5a0.5 0.5 0 0 1 -0.5 0.5H26.5a0.5 0.5 0 0 1 -0.5 -0.5V6.5a0.5 0.5 0 0 1 0.5 -0.5zM27 4H29V6H27V4z" fill="currentColor" stroke="none" opacity=".45"/><path d="M4 28 28 4"/>
 </svg>
 <h1>No connection · 没有连接</h1>
 <p>The server cannot be reached. Nothing is shown here, so that no old prices are taken for new ones.</p>
