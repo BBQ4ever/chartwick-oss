@@ -2,6 +2,14 @@
 
 The newest version is at the top. Dates are year-month-day.
 
+## Not released yet
+
+Repairs that others found, each taken from a pull request in whole or in part.
+
+### Repaired
+
+- `make test` failed from 27 December 2026 on: a test of the sign-in went by the real date, and since 1 January one of the graphs did. Found by BBQ4ever ([pull request 8](https://github.com/mjykxz17/chartwick/pull/8)). Two more would have failed from 6 January 2027 and in 2028; a browser test of a company's dividends had the same fault.
+
 ## 0.12.1 - 2026-12-26
 
 Four repairs. Nothing in how your data are stored has changed.

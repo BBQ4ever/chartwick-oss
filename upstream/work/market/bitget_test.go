@@ -53,28 +53,31 @@ func TestBitgetGranularity(t *testing.T) {
 
 func TestBitgetKlines(t *testing.T) {
 	// The v2 candles endpoint returns rows oldest first; the times are the
-	// bar opens in milliseconds, as in Binance's answer.
-	body := `{"code":"00000","msg":"success","data":[
-		["1796648400000","1","2","0.5","1.5","30","45","45"],
-		["1796652000000","2","3","1","2.5","20","50","50"],
-		["1796655600000","3","4","2","3.5","10","35","35"]
-	]}`
+	// bar opens in milliseconds, as in Binance's answer. It is asked only for
+	// the last 30 days.
+	const h = int64(time.Hour / time.Millisecond)
+	last := time.Now().Truncate(time.Hour).UnixMilli()
+	body := fmt.Sprintf(`{"code":"00000","msg":"success","data":[
+		["%d","1","2","0.5","1.5","30","45","45"],
+		["%d","2","3","1","2.5","20","50","50"],
+		["%d","3","4","2","3.5","10","35","35"]
+	]}`, last-2*h, last-h, last)
 	var asked []string
 	c := answers(&asked, "market/candles", body)
-	got, err := (Bitget{HTTP: c}).Klines(context.Background(), "BITGET:BTCUSDT", "1h", 1796655600000, 3)
+	got, err := (Bitget{HTTP: c}).Klines(context.Background(), "BITGET:BTCUSDT", "1h", last, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []Bar{
-		{T: 1796648400000, O: 1, H: 2, L: 0.5, C: 1.5, V: 30},
-		{T: 1796652000000, O: 2, H: 3, L: 1, C: 2.5, V: 20},
-		{T: 1796655600000, O: 3, H: 4, L: 2, C: 3.5, V: 10},
+		{T: last - 2*h, O: 1, H: 2, L: 0.5, C: 1.5, V: 30},
+		{T: last - h, O: 2, H: 3, L: 1, C: 2.5, V: 20},
+		{T: last, O: 3, H: 4, L: 2, C: 3.5, V: 10},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("bars = %+v, want %+v", got, want)
 	}
 	u := asked[0]
-	for _, part := range []string{"granularity=1h", "endTime=1796655600000", "symbol=BTCUSDT", "limit=3"} {
+	for _, part := range []string{"granularity=1h", fmt.Sprint("endTime=", last), "symbol=BTCUSDT", "limit=3"} {
 		if !contains(u, part) {
 			t.Errorf("klines URL %q missing %q", u, part)
 		}

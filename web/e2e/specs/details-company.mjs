@@ -3,7 +3,8 @@ import { PHONE, ready, until } from '../lib.mjs';
 import { clickEvery, clickItem, closeMenus, copies, drawn, longPress } from '../menus.mjs';
 import { detailChecks } from './details.mjs';
 
-export const serverArgs = ['-tick', '0'];
+const NOW = Date.UTC(2026, 11, 16, 15, 30);
+export const serverArgs = ['-tick', '0', '-now', String(NOW / 1000)];
 
 const checks = {
   ...detailChecks,
@@ -23,6 +24,7 @@ export default async function (t) {
   const outside = [];
   const start = async (options) => {
     const page = await t.open(options);
+    await page.clock.setFixedTime(new Date(NOW)); // years and ages are counted from it
     await page.context().route('https://example.com/**', (r) => {
       outside.push(r.request().headers().referer ?? '');
       return r.fulfill({ contentType: 'text/html', body: '<title>x</title>' });

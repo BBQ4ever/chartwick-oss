@@ -15,7 +15,9 @@ let drawn: PlotData;
 vi.mock('../strategy/plot', () => ({ createPlot: () => ({ el: document.createElement('div'), set: (d: PlotData) => void (drawn = d), image: () => null, destroy: () => undefined }) }));
 vi.mock('./data', () => ({ onNews: () => () => undefined, refresh: () => undefined, source: { statements: vi.fn(), market: () => ({}), prices: () => ({ currency: 'USD', t: [1_790_000_000], c: [50] }) } }));
 
-const year = new Date().getUTCFullYear();
+// Two years are 730 or 731 days, which changes the growth of a year by a tenth of a percent: always the same day.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 26) });
+const year = 2026;
 const sheet: Statements = {
   currency: 'USD', period: 'TTM', quarterly: true, source: 'SEC', ends: [`${year - 2}-01-31`, `${year - 1}-01-31`, `${year}-01-31`], filed: [`${year - 2}-03-01`, `${year - 1}-03-01`, `${year}-03-01`],
   rows: { TOTAL_REVENUE: [1e9, 2e9, 4e9], NET_INCOME: [-1e8, 1e8, 3e8], NET_MARGIN: [-10, 5, 7.5] },

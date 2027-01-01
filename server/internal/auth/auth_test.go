@@ -36,7 +36,7 @@ func newTestAuth(t *testing.T, secure bool, proxies []string) (*auth.Manager, *t
 }
 
 func TestSetupLoginLogoutPersistenceAndSecureCookies(t *testing.T) {
-	m, _, dir := newTestAuth(t, true, nil)
+	m, now, dir := newTestAuth(t, true, nil)
 
 	if !m.NeedsSetup() {
 		t.Fatal("expected NeedsSetup=true on fresh dir")
@@ -109,6 +109,7 @@ func TestSetupLoginLogoutPersistenceAndSecureCookies(t *testing.T) {
 	m2, err := auth.New(auth.Config{
 		DataDir:        dir,
 		SecureCookies:  true,
+		Now:            func() time.Time { return *now }, // the sessions end after some days
 		Sleep:          func(time.Duration) {},
 		ArgonTime:      1,
 		ArgonMemoryKiB: 8 * 1024,

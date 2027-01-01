@@ -30,7 +30,7 @@ func (oneCalendar) Notices(context.Context) ([]calendar.Notice, error) {
 	return []calendar.Notice{{ID: "ECA2026-1"}}, nil
 }
 func (oneCalendar) Announced(context.Context, calendar.Notice) ([]calendar.Announced, error) {
-	return []calendar.Announced{{Symbol: "US:PULM", Date: "2026-12-28", Ratio: "1:8"}}, nil
+	return []calendar.Announced{{Symbol: "US:PULM", Date: time.Now().UTC().Format(time.DateOnly), Ratio: "1:8"}}, nil // old ones are left out
 }
 func (oneCalendar) Outlook(context.Context, string) (*calendar.Outlook, error) {
 	return &calendar.Outlook{Date: "2026-12-17", Low: 1, Mean: 2, High: 3}, nil
