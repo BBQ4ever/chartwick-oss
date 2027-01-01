@@ -81,6 +81,8 @@ export function chartOptions(s: ChartSettings, theme: Theme, locked = false): De
   }[c.crosshair];
   const scale = { borderVisible: true, borderColor: line, alignLabels: s.scales.alignLabels };
   return {
+    // What lies in front is for the user to say, not for the pointer.
+    hoveredSeriesOnTop: false,
     layout: {
       background:
         c.background === 'gradient'

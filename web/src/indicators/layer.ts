@@ -47,6 +47,7 @@ export class Layer implements ISeriesPrimitive<Time> {
   private ratio: [number, number] = [1, 1];
   private redraw: (() => void) | null = null;
   private series: AnySeries | null = null;
+  private heights: AnySeries | null = null;
   private readonly views: readonly IPrimitivePaneView[];
 
   constructor(
@@ -57,7 +58,9 @@ export class Layer implements ISeriesPrimitive<Time> {
     this.views = [{ zOrder: () => order, renderer: () => ({ draw: (target) => target.useBitmapCoordinateSpace((x) => this.draw({ ctx: x.context, hpr: x.horizontalPixelRatio, vpr: x.verticalPixelRatio, width: x.bitmapSize.width, height: x.bitmapSize.height })) }) }];
   }
 
-  attachTo(series: AnySeries | null): void {
+  /** Painted right after `series`, at the heights that `heights` gives to prices: a series without values gives none. */
+  attachTo(series: AnySeries | null, heights = series): void {
+    this.heights = heights;
     if (series === this.series) return;
     this.series?.detachPrimitive(this);
     this.series = series;
@@ -67,6 +70,7 @@ export class Layer implements ISeriesPrimitive<Time> {
   /** The series is gone, and with it what was attached. */
   orphan(): void {
     this.series = null;
+    this.heights = null;
     this.redraw = null;
   }
 
@@ -112,7 +116,7 @@ export class Layer implements ISeriesPrimitive<Time> {
 
   private place(res: IndicatorRunResult): Place | null {
     const { data, time } = this.c;
-    const { series } = this;
+    const { heights: series } = this;
     if (data.length === 0 || !series) return null;
     const vis = this.c.visibleBars();
     const first = data.bars[Math.max(0, vis.from - 1)];
